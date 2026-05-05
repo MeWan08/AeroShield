@@ -1,0 +1,63 @@
+# training/configs/yolo_finetune.yaml
+# ─────────────────────────────────────────────
+# AeroShield — YOLOv11n Fine-Tune Config
+# RTX 5070 Ti  |  CUDA 12.x  |  2-class detection
+# ─────────────────────────────────────────────
+
+# ── Dataset ──────────────────────────────────────────────────────────────────
+# Roboflow: brain-tumor-detection-9046t / drone-and-bird-detection-fnwi3 v2
+# 6,806 images | 4765 train | 1362 val | 679 test | mAP@50=94.6%
+path: C:/Users/karti/Documents/drone-bird-classifier/dataset
+train: train/images
+val:   valid/images
+test:  test/images
+
+nc: 2
+names:
+  0: Bird
+  1: Drone
+
+# ── Model ────────────────────────────────────
+model: yolo11n.pt         # pretrained nano checkpoint (auto-downloaded)
+# Alternatives: yolov8n.pt | yolo11s.pt | yolov8s.pt
+
+# ── Training Hyperparameters ─────────────────
+epochs:        100
+patience:      20          # early stopping
+batch:         16          # images pre-resized to 640x640 by Roboflow; safe for 12GB VRAM
+imgsz:         640
+device:        0           # GPU index; set "cpu" for CPU-only
+
+optimizer:     AdamW
+lr0:           0.001
+lrf:           0.01        # final lr = lr0 * lrf
+momentum:      0.937
+weight_decay:  0.0005
+warmup_epochs: 3
+warmup_momentum: 0.8
+
+# ── Augmentation ────────────────────────────
+hsv_h:     0.015
+hsv_s:     0.7
+hsv_v:     0.4
+degrees:   10.0
+translate: 0.1
+scale:     0.5
+shear:     2.0
+flipud:    0.1
+fliplr:    0.5
+mosaic:    1.0
+mixup:     0.1
+copy_paste: 0.1
+
+# ── Loss Weights ────────────────────────────
+box:  7.5
+cls:  0.5
+dfl:  1.5
+
+# ── Output ──────────────────────────────────
+project:  runs/train
+name:     aeroshield_v1
+save:     true
+save_period: 10
+plots:    true

@@ -1,0 +1,42 @@
+# training/configs/efficientdet_clf.yaml
+# ─────────────────────────────────────────────
+# AeroShield — EfficientNet-B2 Classifier Config
+# Use when you have cropped ROI patches (drone/bird crops)
+# ─────────────────────────────────────────────
+
+model:         efficientnet_b2   # timm model name
+pretrained:    true
+num_classes:   2
+input_size:    260                # EfficientNet-B2 native
+
+# ── Dataset ──────────────────────────────────
+data_dir:      ../dataset/crops   # folder: crops/bird/, crops/drone/
+val_split:     0.2
+test_split:    0.1
+
+# ── Training ─────────────────────────────────
+epochs:        60
+patience:      12
+batch_size:    64
+device:        cuda
+
+optimizer:     AdamW
+lr:            0.0003
+weight_decay:  0.01
+
+scheduler:     cosine
+T_max:         60
+eta_min:       1e-6
+
+# ── Augmentation ─────────────────────────────
+random_horizontal_flip: true
+random_vertical_flip:   false
+random_rotation:        15
+color_jitter:           0.3
+normalize:
+  mean: [0.485, 0.456, 0.406]
+  std:  [0.229, 0.224, 0.225]
+
+# ── Output ──────────────────────────────────
+save_dir:  runs/clf
+name:      aeroshield_clf_v1
